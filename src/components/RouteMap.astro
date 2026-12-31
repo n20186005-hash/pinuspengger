@@ -1,0 +1,109 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteFooter from "./SiteFooter.astro";
+import { routeGuide } from "../data/routes";
+interface Props { lang: "id" | "en" }
+const { lang } = Astro.props;
+const en = lang === "en";
+const home = en ? "/en/" : "/";
+const guide = routeGuide(en);
+const lines = [
+  {d:"M42 40 Q70 89 107 104",x:107,y:104,tx:75,ty:143,label:"Kotagede"},
+  {d:"M197 113 Q233 80 302 98",x:302,y:98,tx:215,ty:65,label:"Nglanggeran"},
+  {d:"M197 113 Q202 168 202 195 L184 262",x:202,y:195,tx:221,ty:201,label:"Pengger"},
+  {d:"M42 40 L91 40",x:91,y:40,tx:111,ty:46,label:"Taman Pintar"},
+  {d:"M42 40 Q30 145 85 232",x:85,y:232,tx:14,ty:265,label:"Wukirsari"}
+];
+---
+<BaseLayout lang={lang} title={guide.title} description={guide.description}>
+  <a class="skip-link" href="#routes">{en ? "Skip to routes" : "Langsung ke rute"}</a>
+  <main class="atlas">
+    <div class="bar">
+      <a href={home}>← Pinus Pengger</a>
+      <a href={en ? "/yogyakarta-route-map/" : "/en/yogyakarta-route-map/"} hreflang={en ? "id" : "en"}>{en ? "Bahasa Indonesia" : "English"}</a>
+    </div>
+    <h1>{guide.heading}</h1>
+    <p>{guide.intro}</p>
+    <div class="overview" id="routes" tabindex="-1">
+      <figure>
+        <svg viewBox="0 0 336 294" role="img" aria-labelledby="mapTitle mapDesc">
+          <title id="mapTitle">{en ? "Five routes from Yogyakarta" : "Lima rute dari Yogyakarta"}</title>
+          <desc id="mapDesc">{en ? "D stays downtown. A runs southeast and E south. At Patuk follow B east or C south via Pengger to Becici." : "D di pusat kota. A ke tenggara dan E ke selatan. Dari Patuk pilih B ke timur atau C ke selatan lewat Pengger hingga Becici."}</desc>
+          <path d="M42 40 Q148 53 197 113" stroke="#92866a" stroke-width="4" fill="none"/>
+          {lines.map((l,i) => <g>
+            <path d={l.d} stroke={guide.routes[i].color} fill="none" stroke-width="4" stroke-dasharray="7 4"/>
+            <circle cx={l.x} cy={l.y} r="14" fill={guide.routes[i].color}/>
+            <text x={l.x} y={l.y+5} text-anchor="middle" fill="white">{guide.routes[i].key}</text>
+            <text x={l.tx} y={l.ty}>{l.label}</text>
+          </g>)}
+          <g fill="#17352f">
+            <circle cx="42" cy="40" r="6"/><text x="13" y="21">Jogja</text>
+            <circle cx="197" cy="113" r="5"/><text x="210" y="131">Patuk</text>
+            <circle cx="184" cy="262" r="5"/><text x="196" y="270">Becici</text>
+            <path d="M306 10l-7 20 7-4 7 4Z"/><text x="300" y="46">{en ? "N" : "U"}</text>
+          </g>
+        </svg>
+        <figcaption>{en ? "Regional sketch · not to scale, city centre enlarged. Follow local signs." : "Skema wilayah tanpa skala · pusat kota diperbesar. Ikuti rambu setempat."}</figcaption>
+      </figure>
+      <nav aria-label={en ? "Choose a route" : "Pilih rute"}>
+        {guide.routes.map(r => <a href={"#"+r.key}>
+          <b style={{backgroundColor:r.color}}>{r.key}</b>
+          <span>{r.theme}<small>{r.area} · {r.hours} {en ? "h" : "jam"}</small></span>
+        </a>)}
+      </nav>
+    </div>
+    <p>{guide.timing}</p>
+    {guide.routes.map(r => <section id={r.key} tabindex="-1" style={{borderColor:r.color}}>
+      <h2>{r.key} · {r.theme}</h2>
+      <strong>{r.area} · {r.hours} {en ? "h" : "jam"}</strong>
+      <p>{r.plan}</p>
+      <ol>
+        {r.stops.map(s => <li>
+          <h3>{s.slug === "-" ? s.name : <a href={home+(s.slug ? s.slug+"/" : "")}>{s.name}</a>}</h3>
+          <small>{s.travel} {en ? "min · visit" : "menit · singgah"} {s.stay} {en ? "min" : "menit"}</small>
+          <p>{s.text}</p>
+        </li>)}
+      </ol>
+      <div class="refs">{r.sources.map(([label,url]) => <a href={url}>{label} ↗</a>)}<a href="#routes">{en ? "↑ Map" : "↑ Peta"}</a></div>
+    </section>)}
+    <section>
+      <h2>{en ? "Before leaving" : "Sebelum berangkat"}</h2>
+      {guide.tips.map(tip => <p>{tip}</p>)}
+      <div class="refs">
+        <a href="https://www.bmkg.go.id/cuaca/prakiraan-cuaca/34.02.11">BMKG Dlingo ↗</a>
+        <a href="https://www.polri.go.id/kontak/call-center-110">Polri 110 ↗</a>
+        <a href={home+"perjalanan-pulang/"}>{en ? "Return from Pengger" : "Pulang dari Pengger"}</a>
+      </div>
+      <h2>{en ? "Common questions" : "Pertanyaan umum"}</h2>
+      {guide.faq.map(([q,a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </section>
+  </main>
+  <SiteFooter lang={lang} />
+</BaseLayout>
+<style>
+  .atlas{width:min(92%,56rem);margin:auto;padding:1rem 0 4rem;overflow-wrap:anywhere}
+  .bar,.refs{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.25rem}
+  .bar{justify-content:space-between;border-bottom:1px solid var(--line)}
+  .atlas a{text-decoration:underline;text-underline-offset:.24em;font-weight:700}
+  .bar a,.refs a,summary{display:flex;align-items:center;min-height:48px}
+  .atlas :is(a,summary):focus-visible{outline:3px solid #974226;outline-offset:3px}
+  h1,h2{font:400 clamp(2.1rem,6vw,4rem)/1.08 var(--serif);letter-spacing:-.035em;margin:2rem 0 1rem}
+  h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+  p{max-width:72ch;margin:.7rem 0 1.35rem;line-height:1.75}
+  .overview{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:1.4rem;margin:2rem 0}
+  figure{margin:0;background:var(--paper-deep);border-radius:1rem;padding:.4rem}
+  svg{display:block;width:100%;font:bold 17px Arial,sans-serif}
+  figcaption,small{display:block;font-size:.9rem;color:#39584e}
+  figcaption{padding:.5rem}
+  .atlas nav a{display:flex;gap:1rem;align-items:center;padding:.7rem .3rem;border-bottom:1px solid var(--line);text-decoration:none}
+  nav a:hover{background:var(--paper-deep)}
+  b{flex:none;width:2rem;line-height:2rem;text-align:center;color:white;border-radius:50%}
+  section{border-top:4px solid var(--pine);margin-top:2.5rem;scroll-margin:1rem}
+  ol{list-style:decimal;padding-left:1.4rem}
+  li{padding-left:.5rem}
+  h3,summary{font-size:1.12rem;font-weight:800}
+  summary{cursor:pointer;border-top:1px solid var(--line);padding:.65rem 0;justify-content:space-between;gap:.8rem}
+  summary::after{content:"+"}
+  details[open] summary::after{content:"−"}
+  @media(max-width:700px){.overview{grid-template-columns:1fr;gap:.7rem}}
+</style>

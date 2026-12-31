@@ -28,6 +28,12 @@ const byGroup = groupOrder
       <div class="topic-index-group">
         <h3>{g.label}</h3>
         <div class="topic-index-grid">
+          {g.group === "itinerary" && (
+            <a class="topic-index-card" href={isEn ? "/en/yogyakarta-route-map/" : "/yogyakarta-route-map/"}>
+              <span class="ti-name">{isEn ? "Yogyakarta route map" : "Peta rute Yogyakarta"}</span>
+              <span class="ti-desc">{isEn ? "Choose a city walk, a village visit or the ridge through Pinus Pengger." : "Pilih jalan kaki di kota, kunjungan desa, atau jalur perbukitan lewat Pinus Pengger."}</span>
+            </a>
+          )}
           {g.topics.map((t) => {
             const c = lang === "en" ? t.en : t.id;
             return (

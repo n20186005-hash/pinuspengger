@@ -6,7 +6,7 @@
   "type": "module",
   "packageManager": "pnpm@10.4.1",
   "engines": {
-    "node": "22.13.0",
+    "node": "22.23.4",
     "pnpm": "10.4.1"
   },
   "scripts": {
@@ -19,7 +19,7 @@
   "dependencies": {
     "@astrojs/sitemap": "3.7.3",
     "@tailwindcss/vite": "4.3.3",
-    "astro": "7.2.2",
+    "astro": "7.5.5",
     "tailwindcss": "4.3.3"
   },
   "devDependencies": {
@@ -27,5 +27,15 @@
     "@types/node": "26.2.0",
     "typescript": "6.0.3",
     "wrangler": "4.123.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "svgo@4.1.0>css-select": "7.0.0",
+      "svgo@4.1.0>css-what": "8.1.0",
+      "miniflare@5.20260811.1-alpha>ws": "8.23.4",
+      "miniflare@5.20260811.1-alpha>undici": "7.30.5",
+      "unifont@1.1.0>undici": "8.14.1",
+      "miniflare@5.20260811.1-alpha>sharp": "0.35.5"
+    }
   }
 }
